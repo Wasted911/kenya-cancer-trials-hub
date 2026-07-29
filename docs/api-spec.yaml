@@ -1,0 +1,153 @@
+openapi: 3.0.3
+info:
+  title: Kenya Cancer Trials Hub - Sync API
+  version: 1.0.0
+  description: API for managing and triggering ClinicalTrials.gov data synchronization into the Kenya Cancer Trials Hub database.
+servers:
+  - url: http://localhost:3001
+    description: Local development server
+paths:
+  /health:
+    get:
+      summary: Health check endpoint
+      description: Returns the health status of the backend server.
+      responses:
+        '200':
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: ok
+                  ts:
+                    type: string
+                    format: date-time
+                    example: 2026-07-27T10:00:00.000Z
+
+  /api/v1/sync/status:
+    get:
+      summary: Get latest sync status
+      description: Retrieves the status of the most recent synchronization attempt from the sync_log.
+      responses:
+        '200':
+          description: Successful response with the latest sync log or null if empty.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    oneOf:
+                      - $ref: '#/components/schemas/SyncLog'
+                      - type: 'null'
+
+  /api/v1/sync/trigger:
+    post:
+      summary: Trigger data synchronization
+      description: Manually triggers a synchronization job to fetch and upsert trials from ClinicalTrials.gov.
+      security:
+        - AdminKeyAuth: []
+      responses:
+        '200':
+          description: Sync triggered and completed successfully.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+                  summary:
+                    $ref: '#/components/schemas/SyncSummary'
+        '401':
+          description: Unauthorized - missing or invalid x-admin-key.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Internal server error during sync.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+components:
+  schemas:
+    SyncLog:
+      type: object
+      properties:
+        id:
+          type: integer
+          description: Primary key of the sync log entry.
+        started_at:
+          type: string
+          format: date-time
+          description: Timestamp when the sync started.
+        completed_at:
+          type: string
+          format: date-time
+          description: Timestamp when the sync completed.
+          nullable: true
+        status:
+          type: string
+          enum: [RUNNING, SUCCESS, FAILED]
+          description: Current status of the sync operation.
+        records_fetched:
+          type: integer
+          description: Number of records fetched from the API.
+        records_inserted:
+          type: integer
+          description: Number of records successfully upserted into the database.
+        error_count:
+          type: integer
+          description: Number of records that failed to upsert.
+        duration_ms:
+          type: integer
+          description: Duration of the sync operation in milliseconds.
+          
+    SyncSummary:
+      type: object
+      properties:
+        logId:
+          type: integer
+          description: The ID of the generated sync log record.
+        fetched:
+          type: integer
+          description: Total number of studies fetched from ClinicalTrials.gov.
+        inserted:
+          type: integer
+          description: Total number of studies successfully processed and upserted.
+        skipped:
+          type: integer
+          description: Total number of studies skipped (e.g., missing NCT ID).
+        errors:
+          type: integer
+          description: Total number of studies that failed to upsert.
+        duration:
+          type: integer
+          description: Total duration of the sync in milliseconds.
+          
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: boolean
+          example: true
+        statusCode:
+          type: integer
+          example: 401
+        message:
+          type: string
+          example: Unauthorised
+
+  securitySchemes:
+    AdminKeyAuth:
+      type: apiKey
+      in: header
+      name: x-admin-key
+      description: API key required to trigger sync operations manually.
