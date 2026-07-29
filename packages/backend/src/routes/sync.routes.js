@@ -1,31 +1,23 @@
-const { Router }  = require('express');
+const { Router } = require('express');
 const { runSync } = require('../services/sync.service');
-const { pool }    = require('../db');
-const { logger }  = require('../utils/logger');
-const { invalidateAll } = require('../services/cache.service');
 
 const router = Router();
 
-router.get('/status', async (_req, res, next) => {
-  try {
-    const { rows } = await pool.query(
-      'SELECT * FROM sync_log ORDER BY started_at DESC LIMIT 5'
-    );
-    res.json({ data: rows });
-  } catch (err) { next(err); }
-});
-
+// POST /api/v1/sync/trigger
+// Requires Authorization: Bearer <ADMIN_KEY>
 router.post('/trigger', async (req, res, next) => {
-  const key = req.headers['x-admin-key'];
-  if (key !== process.env.ADMIN_KEY) {
-    return res.status(401).json({ error: true, statusCode: 401, message: 'Unauthorised' });
+  const authHeader = req.headers.authorization;
+  if (!authHeader || authHeader !== `Bearer ${process.env.ADMIN_KEY}`) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
+
   try {
-    logger.info('Manual sync triggered');
-    const summary = await runSync();
-    await invalidateAll('cache:');
-    res.json({ success: true, summary });
-  } catch (err) { next(err); }
+    // Run asynchronously so we don't block the request if it takes 30s
+    runSync().catch(err => console.error('Background sync failed:', err));
+    res.status(202).json({ message: 'Sync triggered in background' });
+  } catch (err) {
+    next(err);
+  }
 });
 
 module.exports = router;

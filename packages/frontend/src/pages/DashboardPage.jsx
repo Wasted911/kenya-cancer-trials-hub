@@ -8,35 +8,12 @@ import TimelineChart from '../components/dashboard/TimelineChart';
 import LoadingSpinner from '../components/common/LoadingSpinner';
 import ExportButton from '../components/export/ExportButton';
 
-function LastSyncBadge({ lastSync }) {
-  if (!lastSync) return null;
-  const when = new Date(lastSync.completed_at);
-  const ago  = Math.round((Date.now() - when) / 60000);
-  const label = ago < 60
-    ? `${ago}m ago`
-    : `${Math.round(ago/60)}h ago`;
-
-  return (
-    <div style={{
-      fontSize: 11, color: 'var(--text-muted)',
-      display: 'flex', alignItems: 'center', gap: 5
-    }}>
-      <span style={{
-        width: 7, height: 7, borderRadius: '50%',
-        background: lastSync.status === 'SUCCESS' ? '#1D9E75' : '#E24B4A',
-        display: 'inline-block'
-      }} />
-      Live data · synced {label} · {lastSync.records_fetched} trials
-    </div>
-  );
-}
-
 /**
  * DashboardPage — route: /
  * Analytics overview with KPIs and charts.
  */
 export default function DashboardPage() {
-  const { data: analytics, loading, error } = useAnalytics();
+  const { summary, conditions, phases, sponsors, timeline, statusDistribution, loading, error } = useAnalytics();
 
   if (loading) return <LoadingSpinner fullPage />;
 
@@ -60,29 +37,26 @@ export default function DashboardPage() {
             Cancer clinical trials registered for Kenya
           </p>
         </div>
-        <div className="flex flex-col items-end gap-2">
-          <ExportButton />
-          {analytics?.lastSync && <LastSyncBadge lastSync={analytics.lastSync} />}
-        </div>
+        <ExportButton />
       </div>
 
       {/* Content */}
       <div className="p-6 space-y-4 relative">
         {/* KPI Row */}
-        <KpiRow summary={analytics.summary} />
+        <KpiRow summary={summary} />
 
         {/* Charts Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <StatusChart data={analytics.statusBreakdown} />
-          <PhaseChart data={analytics.phaseBreakdown} />
+          <StatusChart data={statusDistribution} />
+          <PhaseChart data={phases} />
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <ConditionsChart data={analytics.topConditions} />
-          <SponsorChart data={analytics.topSponsors} />
+          <ConditionsChart data={conditions} />
+          <SponsorChart data={sponsors} />
         </div>
 
-        <TimelineChart data={analytics.timeline} />
+        <TimelineChart data={timeline} />
       </div>
     </div>
   );

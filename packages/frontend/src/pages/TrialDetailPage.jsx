@@ -26,17 +26,6 @@ export default function TrialDetailPage() {
     );
   }
 
-  // Parse eligibility text into inclusion/exclusion lists
-  const eligText    = trial.eligibility_criteria || trial.eligibility || '';
-  const inclStart   = eligText.indexOf('Inclusion Criteria:');
-  const exclStart   = eligText.indexOf('Exclusion Criteria:');
-  const inclusion   = inclStart > -1
-    ? eligText.slice(inclStart + 'Inclusion Criteria:'.length, exclStart > -1 ? exclStart : undefined)
-    : '';
-  const exclusion   = exclStart > -1
-    ? eligText.slice(exclStart + 'Exclusion Criteria:'.length)
-    : '';
-
   return (
     <div className="animate-fade-in h-full w-full flex flex-col glass-panel overflow-hidden">
       
@@ -48,7 +37,7 @@ export default function TrialDetailPage() {
           </Link>
           <div>
             <h1 className="text-xl font-semibold text-white">Trial Details</h1>
-            <p className="text-sm text-white/50 mt-0.5">{trial.nct_id || trial.nctId}</p>
+            <p className="text-sm text-white/50 mt-0.5">{trial.nctId}</p>
           </div>
         </div>
       </div>
@@ -57,9 +46,9 @@ export default function TrialDetailPage() {
         {/* Title & Meta */}
         <div className="glass-card p-6">
           <div className="flex items-start justify-between gap-4 mb-4">
-            <Badge status={trial.overall_status || trial.status} />
+            <Badge status={trial.status} />
             <a
-              href={`https://clinicaltrials.gov/study/${trial.nct_id || trial.nctId}`}
+              href={`https://clinicaltrials.gov/study/${trial.nctId}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-mono text-[#378ADD] hover:underline shrink-0"
@@ -77,24 +66,24 @@ export default function TrialDetailPage() {
             </div>
             <div>
               <span className="text-white/40 text-xs block mb-1">Start Date</span>
-              <span className="text-white/90">{formatDate(trial.start_date || trial.startDate)}</span>
+              <span className="text-white/90">{formatDate(trial.startDate)}</span>
             </div>
             <div>
               <span className="text-white/40 text-xs block mb-1">End Date</span>
-              <span className="text-white/90">{formatDate(trial.completion_date || trial.endDate)}</span>
+              <span className="text-white/90">{formatDate(trial.endDate)}</span>
             </div>
             <div>
               <span className="text-white/40 text-xs block mb-1">Enrollment</span>
-              <span className="text-white/90">{formatNumber(trial.enrollment_count || trial.enrollment)}</span>
+              <span className="text-white/90">{formatNumber(trial.enrollment)}</span>
             </div>
           </div>
         </div>
 
         {/* Description */}
-        {(trial.brief_summary || trial.description) && (
+        {trial.description && (
           <div className="glass-card p-6">
             <h3 className="text-sm font-medium text-white mb-3">Description</h3>
-            <p className="text-sm text-white/70 leading-relaxed">{trial.brief_summary || trial.description}</p>
+            <p className="text-sm text-white/70 leading-relaxed">{trial.description}</p>
           </div>
         )}
 
@@ -102,11 +91,11 @@ export default function TrialDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="glass-card p-6">
             <h3 className="text-sm font-medium text-white mb-2">Sponsor</h3>
-            <p className="text-sm text-white/70">{trial.sponsor_name || trial.sponsorName || 'N/A'}</p>
+            <p className="text-sm text-white/70">{trial.sponsorName || 'N/A'}</p>
           </div>
           <div className="glass-card p-6">
             <h3 className="text-sm font-medium text-white mb-2">Study Type</h3>
-            <p className="text-sm text-white/70">{trial.study_type || trial.studyType || 'N/A'}</p>
+            <p className="text-sm text-white/70">{trial.studyType || 'N/A'}</p>
           </div>
         </div>
 
@@ -141,29 +130,7 @@ export default function TrialDetailPage() {
         )}
 
         {/* Eligibility */}
-        {inclusion && (
-          <div className="glass-card p-6">
-            <h3 className="text-sm font-medium text-white mb-3">Inclusion criteria</h3>
-            <ul className="list-disc pl-5 text-sm text-white/70 space-y-1">
-              {inclusion.split('\n').filter(l => l.trim()).map((l, i) => (
-                <li key={i}>{l.replace(/^[-*•]\s*/, '')}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {exclusion && (
-          <div className="glass-card p-6 mt-4">
-            <h3 className="text-sm font-medium text-white mb-3">Exclusion criteria</h3>
-            <ul className="list-disc pl-5 text-sm text-white/70 space-y-1">
-              {exclusion.split('\n').filter(l => l.trim()).map((l, i) => (
-                <li key={i}>{l.replace(/^[-*•]\s*/, '')}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-        {!inclusion && !exclusion && eligText && (
-          <EligibilityPanel text={eligText} />
-        )}
+        <EligibilityPanel text={trial.eligibility} />
       </div>
     </div>
   );

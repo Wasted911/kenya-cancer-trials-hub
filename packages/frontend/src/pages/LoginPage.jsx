@@ -131,23 +131,6 @@ export default function LoginPage() {
             </div>
             
           </form>
-
-          <button
-            onClick={() => navigate('/')}
-            style={{
-              marginTop: 12,
-              width: '100%',
-              background: 'transparent',
-              border: '1px solid rgba(255,255,255,0.2)',
-              color: 'rgba(255,255,255,0.7)',
-              padding: '10px',
-              borderRadius: 8,
-              cursor: 'pointer',
-              fontSize: 13,
-            }}
-          >
-            Continue as Guest →
-          </button>
           
           <div className="mt-8 text-center text-xs text-white/30 relative z-10">
             <p>Protected by KCTH Security Protocol v2.0</p>

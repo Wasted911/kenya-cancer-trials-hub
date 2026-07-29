@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import AppShell from './components/layout/AppShell';
 import ErrorBoundary from './components/common/ErrorBoundary';
 import DashboardPage from './pages/DashboardPage';
@@ -21,12 +21,7 @@ export default function App() {
         <BrowserRouter>
           <Routes>
             <Route element={<AppShell />}>
-              <Route path="/" element={
-                import.meta.env.VITE_DEMO_MODE === 'true'
-                  ? <Navigate to="/dashboard" replace />
-                  : <LoginPage />
-              } />
-              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/" element={<DashboardPage />} />
               <Route path="/trials" element={<TrialsPage />} />
               <Route path="/trials/:nctId" element={<TrialDetailPage />} />
               <Route path="/analytics" element={<AnalyticsPage />} />

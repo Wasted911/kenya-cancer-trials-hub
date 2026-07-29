@@ -8,23 +8,9 @@ const { startScheduler } = require('./jobs/scheduler');
 const PORT = process.env.PORT || 3001;
 
 async function main() {
-  try {
-    await connectDb();
-  } catch (err) {
-    logger.error('Failed to connect to database', { error: err.message });
-  }
-
-  try {
-    await connectRedis();
-  } catch (err) {
-    logger.error('Failed to connect to Redis', { error: err.message });
-  }
-
-  try {
-    await startScheduler();
-  } catch (err) {
-    logger.error('Failed to start scheduler', { error: err.message });
-  }
+  await connectDb();
+  await connectRedis();
+  await startScheduler();
 
   app.listen(PORT, () => {
     logger.info(`Backend listening on port ${PORT}`);
