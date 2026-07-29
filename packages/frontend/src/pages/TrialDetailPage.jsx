@@ -37,7 +37,7 @@ export default function TrialDetailPage() {
           </Link>
           <div>
             <h1 className="text-xl font-semibold text-white">Trial Details</h1>
-            <p className="text-sm text-white/50 mt-0.5">{trial.nctId}</p>
+            <p className="text-sm text-white/50 mt-0.5">{trial.nct_id}</p>
           </div>
         </div>
       </div>
@@ -46,9 +46,9 @@ export default function TrialDetailPage() {
         {/* Title & Meta */}
         <div className="glass-card p-6">
           <div className="flex items-start justify-between gap-4 mb-4">
-            <Badge status={trial.status} />
+            <Badge status={trial.overall_status} />
             <a
-              href={`https://clinicaltrials.gov/study/${trial.nctId}`}
+              href={`https://clinicaltrials.gov/study/${trial.nct_id}`}
               target="_blank"
               rel="noopener noreferrer"
               className="text-xs font-mono text-[#378ADD] hover:underline shrink-0"
@@ -66,24 +66,24 @@ export default function TrialDetailPage() {
             </div>
             <div>
               <span className="text-white/40 text-xs block mb-1">Start Date</span>
-              <span className="text-white/90">{formatDate(trial.startDate)}</span>
+              <span className="text-white/90">{formatDate(trial.start_date)}</span>
             </div>
             <div>
               <span className="text-white/40 text-xs block mb-1">End Date</span>
-              <span className="text-white/90">{formatDate(trial.endDate)}</span>
+              <span className="text-white/90">{formatDate(trial.completion_date)}</span>
             </div>
             <div>
               <span className="text-white/40 text-xs block mb-1">Enrollment</span>
-              <span className="text-white/90">{formatNumber(trial.enrollment)}</span>
+              <span className="text-white/90">{formatNumber(trial.enrollment_count)}</span>
             </div>
           </div>
         </div>
 
         {/* Description */}
-        {trial.description && (
+        {trial.brief_summary && (
           <div className="glass-card p-6">
             <h3 className="text-sm font-medium text-white mb-3">Description</h3>
-            <p className="text-sm text-white/70 leading-relaxed">{trial.description}</p>
+            <p className="text-sm text-white/70 leading-relaxed">{trial.brief_summary}</p>
           </div>
         )}
 
@@ -91,11 +91,11 @@ export default function TrialDetailPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="glass-card p-6">
             <h3 className="text-sm font-medium text-white mb-2">Sponsor</h3>
-            <p className="text-sm text-white/70">{trial.sponsorName || 'N/A'}</p>
+            <p className="text-sm text-white/70">{trial.sponsor_name || 'N/A'}</p>
           </div>
           <div className="glass-card p-6">
             <h3 className="text-sm font-medium text-white mb-2">Study Type</h3>
-            <p className="text-sm text-white/70">{trial.studyType || 'N/A'}</p>
+            <p className="text-sm text-white/70">{trial.study_type || 'N/A'}</p>
           </div>
         </div>
 
@@ -130,7 +130,7 @@ export default function TrialDetailPage() {
         )}
 
         {/* Eligibility */}
-        <EligibilityPanel text={trial.eligibility} />
+        <EligibilityPanel text={trial.eligibility_criteria} />
       </div>
     </div>
   );

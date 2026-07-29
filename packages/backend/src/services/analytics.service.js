@@ -1,184 +1,105 @@
-const { query } = require('../db');
+const { pool } = require('../db');
 
-/**
- * Analytics service — computes aggregate statistics
- * using PostgreSQL queries (not in-memory JS).
- */
-
-/**
- * Get summary KPI numbers.
- */
 async function getSummary() {
-  const result = await query(`
+  const { rows } = await pool.query(`
     SELECT
-      COUNT(*) AS total,
-      COUNT(*) FILTER (WHERE status = 'RECRUITING') AS recruiting,
-      COUNT(*) FILTER (WHERE status = 'COMPLETED') AS completed,
-      COUNT(*) FILTER (WHERE status = 'ACTIVE_NOT_RECRUITING') AS active_not_recruiting,
-      COUNT(*) FILTER (WHERE status = 'NOT_YET_RECRUITING') AS not_yet_recruiting,
-      (SELECT COUNT(DISTINCT sponsor_name) FROM trials WHERE sponsor_name IS NOT NULL) AS unique_sponsors,
-      (SELECT COUNT(DISTINCT condition_name) FROM conditions) AS unique_conditions,
-      MIN(start_date) AS oldest_start_year,
-      MAX(start_date) AS newest_start_year
+      COUNT(*)                                                   AS total,
+      COUNT(*) FILTER (WHERE overall_status = 'RECRUITING')      AS recruiting,
+      COUNT(*) FILTER (WHERE overall_status = 'COMPLETED')       AS completed,
+      COUNT(*) FILTER (WHERE overall_status = 'NOT_YET_RECRUITING') AS not_yet,
+      COUNT(*) FILTER (WHERE overall_status = 'ACTIVE_NOT_RECRUITING') AS active,
+      COUNT(*) FILTER (WHERE overall_status = 'TERMINATED')      AS terminated,
+      (SELECT COUNT(DISTINCT name) FROM sponsors WHERE role='LEAD') AS unique_sponsors,
+      (SELECT COUNT(DISTINCT condition) FROM conditions)          AS unique_conditions
     FROM trials
   `);
-
-  const row = result.rows[0];
-  return {
-    total: parseInt(row.total, 10),
-    recruiting: parseInt(row.recruiting, 10),
-    completed: parseInt(row.completed, 10),
-    activeNotRecruiting: parseInt(row.active_not_recruiting, 10),
-    notYetRecruiting: parseInt(row.not_yet_recruiting, 10),
-    uniqueSponsors: parseInt(row.unique_sponsors, 10),
-    uniqueConditions: parseInt(row.unique_conditions, 10),
-    oldestStartYear: row.oldest_start_year,
-    newestStartYear: row.newest_start_year,
-  };
+  return rows[0];
 }
 
-/**
- * Get condition frequency counts, descending.
- */
-async function getConditions() {
-  const result = await query(`
-    SELECT condition_name AS condition, COUNT(*) AS count
+async function getStatusBreakdown() {
+  const { rows } = await pool.query(`
+    SELECT overall_status AS status, COUNT(*) AS count
+    FROM trials
+    WHERE overall_status IS NOT NULL
+    GROUP BY overall_status
+    ORDER BY count DESC
+  `);
+  return rows;
+}
+
+async function getTopConditions(limit = 15) {
+  const { rows } = await pool.query(`
+    SELECT condition, COUNT(*) AS count
     FROM conditions
-    GROUP BY condition_name
+    GROUP BY condition
     ORDER BY count DESC
-  `);
-
-  return {
-    data: result.rows.map((r) => ({
-      condition: r.condition,
-      count: parseInt(r.count, 10),
-    })),
-  };
+    LIMIT $1
+  `, [limit]);
+  return rows;
 }
 
-/**
- * Get phase distribution.
- */
-async function getPhases() {
-  const result = await query(`
-    SELECT unnest(phases) AS phase, COUNT(*) AS count
-    FROM trials
+async function getPhaseBreakdown() {
+  const { rows } = await pool.query(`
+    SELECT
+      CASE
+        WHEN phase = 'PHASE1'       THEN 'Phase 1'
+        WHEN phase = 'PHASE2'       THEN 'Phase 2'
+        WHEN phase = 'PHASE3'       THEN 'Phase 3'
+        WHEN phase = 'PHASE4'       THEN 'Phase 4'
+        WHEN phase = 'EARLY_PHASE1' THEN 'Early Phase 1'
+        ELSE 'N/A'
+      END AS phase,
+      COUNT(*) AS count
+    FROM trials, unnest(phases) AS phase
     GROUP BY phase
-    ORDER BY
-      CASE phase
-        WHEN 'EARLY_PHASE1' THEN 0
-        WHEN 'PHASE1' THEN 1
-        WHEN 'PHASE2' THEN 2
-        WHEN 'PHASE3' THEN 3
-        WHEN 'PHASE4' THEN 4
-        ELSE 5
-      END
-  `);
-
-  return {
-    data: result.rows.map((r) => ({
-      phase: r.phase || 'N/A',
-      count: parseInt(r.count, 10),
-    })),
-  };
-}
-
-/**
- * Get sponsor leaderboard (top 50).
- */
-async function getSponsors() {
-  const result = await query(`
-    SELECT sponsor_name AS sponsor, COUNT(*) AS count
-    FROM trials
-    WHERE sponsor_name IS NOT NULL
-    GROUP BY sponsor_name
     ORDER BY count DESC
-    LIMIT 50
   `);
-
-  return {
-    data: result.rows.map((r) => ({
-      sponsor: r.sponsor,
-      count: parseInt(r.count, 10),
-    })),
-  };
+  return rows;
 }
 
-/**
- * Get trials grouped by start year, sorted ascending.
- */
+async function getTopSponsors(limit = 10) {
+  const { rows } = await pool.query(`
+    SELECT name AS sponsor, COUNT(*) AS count
+    FROM sponsors
+    WHERE role = 'LEAD' AND name IS NOT NULL
+    GROUP BY name
+    ORDER BY count DESC
+    LIMIT $1
+  `, [limit]);
+  return rows;
+}
+
 async function getTimeline() {
-  const result = await query(`
+  const { rows } = await pool.query(`
     SELECT
       SUBSTRING(start_date FROM 1 FOR 4) AS year,
       COUNT(*) AS count
     FROM trials
     WHERE start_date IS NOT NULL
+      AND start_date ~ '^[0-9]{4}'
+      AND SUBSTRING(start_date FROM 1 FOR 4)::int BETWEEN 2000 AND 2030
     GROUP BY year
     ORDER BY year ASC
   `);
-
-  return {
-    data: result.rows.map((r) => ({
-      year: r.year,
-      count: parseInt(r.count, 10),
-    })),
-  };
+  return rows;
 }
 
-/**
- * Get all facility locations for the map.
- */
-async function getLocations() {
-  const result = await query(`
-    SELECT
-      l.city,
-      l.facility,
-      l.latitude AS lat,
-      l.longitude AS lng,
-      COUNT(DISTINCT l.nct_id) AS trial_count
-    FROM locations l
-    WHERE l.latitude IS NOT NULL AND l.longitude IS NOT NULL
-    GROUP BY l.city, l.facility, l.latitude, l.longitude
-    ORDER BY trial_count DESC
+async function getLastSync() {
+  const { rows } = await pool.query(`
+    SELECT started_at, completed_at, status, records_fetched, duration_ms
+    FROM sync_log
+    ORDER BY id DESC
+    LIMIT 1
   `);
-
-  return {
-    data: result.rows.map((r) => ({
-      city: r.city,
-      facility: r.facility,
-      lat: parseFloat(r.lat),
-      lng: parseFloat(r.lng),
-      trialCount: parseInt(r.trial_count, 10),
-    })),
-  };
-}
-
-/**
- * Get status distribution.
- */
-async function getStatusDistribution() {
-  const result = await query(`
-    SELECT status, COUNT(*) AS count
-    FROM trials
-    GROUP BY status
-    ORDER BY count DESC
-  `);
-
-  return {
-    data: result.rows.map((r) => ({
-      status: r.status,
-      count: parseInt(r.count, 10),
-    })),
-  };
+  return rows[0] || null;
 }
 
 module.exports = {
   getSummary,
-  getConditions,
-  getPhases,
-  getSponsors,
+  getStatusBreakdown,
+  getTopConditions,
+  getPhaseBreakdown,
+  getTopSponsors,
   getTimeline,
-  getLocations,
-  getStatusDistribution,
+  getLastSync,
 };

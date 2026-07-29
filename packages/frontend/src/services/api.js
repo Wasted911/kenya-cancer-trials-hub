@@ -1,25 +1,17 @@
 import axios from 'axios';
-import { API_BASE } from '../utils/constants';
 
-/**
- * Axios instance configured for the backend API.
- * Uses the Vite proxy in development.
- */
 const api = axios.create({
-  baseURL: API_BASE,
-  timeout: 30000,
-  headers: {
-    'Content-Type': 'application/json',
-  },
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
+  timeout: 15000,
+  headers: { 'Content-Type': 'application/json' },
 });
 
-// Response interceptor — extract data or throw structured error
 api.interceptors.response.use(
-  (response) => response.data,
-  (error) => {
-    const message = error.response?.data?.message || error.message || 'Network error';
-    const statusCode = error.response?.status || 500;
-    return Promise.reject({ message, statusCode });
+  res  => res.data,
+  err  => {
+    const message = err.response?.data?.message || err.message || 'Network error';
+    console.error(`[API] ${err.config?.url} → ${message}`);
+    return Promise.reject(new Error(message));
   }
 );
 

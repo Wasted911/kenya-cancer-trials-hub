@@ -1,22 +1,16 @@
-const { Router } = require('express');
-const syncRoutes = require('./sync.routes');
-const trialsRoutes = require('./trials.routes');
-const analyticsRoutes = require('./analytics.routes');
-const pool = require('../db');
+const { Router }  = require('express');
+const analytics   = require('./analytics.routes');
+const trials      = require('./trials.routes');
+const locations   = require('./locations.routes');
+const sync        = require('./sync.routes');
 
 const router = Router();
 
-router.use('/sync', syncRoutes);
-router.use('/trials', trialsRoutes);
-router.use('/analytics', analyticsRoutes);
+router.use('/analytics', analytics);
+router.use('/trials',    trials);
+router.use('/locations', locations);
+router.use('/sync',      sync);
 
-router.get('/health', async (req, res) => {
-  try {
-    await pool.query('SELECT 1');
-    res.json({ status: 'ok', db: 'connected', ts: new Date().toISOString() });
-  } catch (err) {
-    res.status(503).json({ status: 'error', db: 'disconnected', ts: new Date().toISOString() });
-  }
-});
+router.get('/ping', (_req, res) => res.json({ pong: true, ts: Date.now() }));
 
 module.exports = router;

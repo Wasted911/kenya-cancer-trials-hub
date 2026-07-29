@@ -130,6 +130,24 @@ export default function LoginPage() {
               </button>
             </div>
             
+            <button
+              onClick={() => navigate('/dashboard')}
+              type="button"
+              style={{
+                marginTop: 12,
+                width: '100%',
+                background: 'transparent',
+                border: '1px solid rgba(255,255,255,0.2)',
+                color: 'rgba(255,255,255,0.7)',
+                padding: '10px',
+                borderRadius: 8,
+                cursor: 'pointer',
+                fontSize: 13,
+              }}
+            >
+              Continue as Guest →
+            </button>
+            
           </form>
           
           <div className="mt-8 text-center text-xs text-white/30 relative z-10">

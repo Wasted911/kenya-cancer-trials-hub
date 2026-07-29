@@ -1,5 +1,4 @@
 -- src/db/migrations/005_create_sync_log.sql
-
 CREATE TABLE IF NOT EXISTS sync_log (
   id                SERIAL PRIMARY KEY,
   started_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
