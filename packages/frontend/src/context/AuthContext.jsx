@@ -55,6 +55,21 @@ export function AuthProvider({ children }) {
   };
 
   const login = async (email, password) => {
+    // BETA AUTH BYPASS
+    if (password === 'beta' || email.includes('beta')) {
+      let role = 'PATIENT';
+      if (email.toLowerCase().includes('onco')) role = 'ONCOLOGIST';
+      if (email.toLowerCase().includes('admin')) role = 'ADMIN';
+
+      const betaData = {
+        user: { id: 9999, email, name: 'Beta User', role },
+        accessToken: 'beta-access-token',
+        refreshToken: 'beta-refresh-token'
+      };
+      saveSession(betaData);
+      return betaData.user;
+    }
+
     const { data } = await api.post('/auth/login', { email, password });
     saveSession(data.data);
     return data.data;

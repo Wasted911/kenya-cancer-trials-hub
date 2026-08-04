@@ -16,6 +16,6 @@ CREATE TABLE IF NOT EXISTS matches (
   reviewed_at         TIMESTAMPTZ
 );
 
-CREATE INDEX idx_matches_patient ON matches (patient_id, match_type);
-CREATE INDEX idx_matches_oncologist ON matches (oncologist_id);
-CREATE INDEX idx_matches_status ON matches (status);
+CREATE INDEX IF NOT EXISTS idx_matches_patient ON matches (patient_id, match_type);
+CREATE INDEX IF NOT EXISTS idx_matches_oncologist ON matches (oncologist_id);
+CREATE INDEX IF NOT EXISTS idx_matches_status ON matches (status);

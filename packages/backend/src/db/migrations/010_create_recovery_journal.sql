@@ -15,5 +15,5 @@ CREATE TABLE IF NOT EXISTS recovery_journal (
   created_at      TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_journal_patient ON recovery_journal (patient_id, entry_date DESC);
-CREATE INDEX idx_journal_date ON recovery_journal (entry_date);
+CREATE INDEX IF NOT EXISTS idx_journal_patient ON recovery_journal (patient_id, entry_date DESC);
+CREATE INDEX IF NOT EXISTS idx_journal_date ON recovery_journal (entry_date);

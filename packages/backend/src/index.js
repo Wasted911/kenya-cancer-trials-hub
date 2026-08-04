@@ -8,7 +8,11 @@ const { logger }          = require('./utils/logger');
 const PORT = process.env.PORT || 3001;
 
 async function main() {
-  await connectDb();
+  try {
+    await connectDb();
+  } catch (err) {
+    logger.warn('Database connection failed on startup. Proceeding without DB (endpoints will fail).', { error: err.message });
+  }
 
   // Redis is optional — don't crash if unavailable
   try { await connectRedis(); } catch (err) {

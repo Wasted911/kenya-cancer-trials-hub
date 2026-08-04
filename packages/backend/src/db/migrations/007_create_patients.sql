@@ -23,6 +23,6 @@ CREATE TABLE IF NOT EXISTS patients (
   updated_at            TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX idx_patients_user ON patients (user_id);
-CREATE INDEX idx_patients_cancer ON patients (cancer_type, cancer_stage);
-CREATE INDEX idx_patients_journey ON patients (journey_stage);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_patients_user ON patients (user_id);
+CREATE INDEX IF NOT EXISTS idx_patients_cancer ON patients (cancer_type, cancer_stage);
+CREATE INDEX IF NOT EXISTS idx_patients_journey ON patients (journey_stage);

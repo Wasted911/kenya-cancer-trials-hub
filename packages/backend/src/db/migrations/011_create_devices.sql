@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS device_audit_log (
   created_at      TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE INDEX idx_devices_type ON devices (device_type);
-CREATE INDEX idx_devices_status ON devices (regulatory_status);
-CREATE INDEX idx_devices_trial ON devices (trial_nct_id);
-CREATE INDEX idx_device_audit ON device_audit_log (device_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_devices_type ON devices (device_type);
+CREATE INDEX IF NOT EXISTS idx_devices_status ON devices (regulatory_status);
+CREATE INDEX IF NOT EXISTS idx_devices_trial ON devices (trial_nct_id);
+CREATE INDEX IF NOT EXISTS idx_device_audit ON device_audit_log (device_id, created_at DESC);
