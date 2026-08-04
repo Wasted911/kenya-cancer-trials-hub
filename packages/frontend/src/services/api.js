@@ -6,13 +6,23 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+// Attach JWT token to every request
+api.interceptors.request.use((config) => {
+  const token = localStorage.getItem('kcth_access_token');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
 api.interceptors.response.use(
-  res  => res.data,
+  res  => res,
   err  => {
     const message = err.response?.data?.message || err.message || 'Network error';
     console.error(`[API] ${err.config?.url} → ${message}`);
-    return Promise.reject(new Error(message));
+    return Promise.reject(err);
   }
 );
 
 export default api;
+

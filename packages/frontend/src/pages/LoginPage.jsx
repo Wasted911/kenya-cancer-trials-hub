@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, Navigate } from 'react-router-dom';
+import { useNavigate, Navigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Shield, Mail, Lock, Loader2, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -10,12 +10,12 @@ export default function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState('');
   
-  const { user, login } = useAuth();
+  const { user, login, getRoleDashboardPath } = useAuth();
   const navigate = useNavigate();
 
-  // Redirect if already logged in
+  // Redirect if already logged in — go to role-specific dashboard
   if (user) {
-    return <Navigate to="/profile" replace />;
+    return <Navigate to={getRoleDashboardPath()} replace />;
   }
 
   const handleSubmit = async (e) => {
@@ -30,10 +30,14 @@ export default function LoginPage() {
     setIsSubmitting(true);
     
     try {
-      await login(email, password);
-      navigate('/profile');
+      const result = await login(email, password);
+      // Navigate to role-specific dashboard
+      const dashPath = result.user.role === 'PATIENT' ? '/patient/dashboard'
+        : result.user.role === 'ONCOLOGIST' ? '/oncologist/dashboard'
+        : '/admin/dashboard';
+      navigate(dashPath);
     } catch (err) {
-      setError('Authentication failed. Please try again.');
+      setError(err?.response?.data?.message || 'Authentication failed. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -89,7 +93,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-[#1A1A1A]/80 border border-white/10 rounded-xl py-3 pl-10 pr-4 text-sm text-white placeholder-white/20 focus:outline-none focus:border-accent/50 focus:ring-1 focus:ring-accent/50 transition-all"
-                  placeholder="doctor@knh.or.ke"
+                  placeholder="user@hospital.or.ke"
                 />
               </div>
             </div>
@@ -129,24 +133,22 @@ export default function LoginPage() {
                 )}
               </button>
             </div>
-            
-            <button
-              onClick={() => navigate('/dashboard')}
-              type="button"
-              style={{
-                marginTop: 12,
-                width: '100%',
-                background: 'transparent',
-                border: '1px solid rgba(255,255,255,0.2)',
-                color: 'rgba(255,255,255,0.7)',
-                padding: '10px',
-                borderRadius: 8,
-                cursor: 'pointer',
-                fontSize: 13,
-              }}
-            >
-              Continue as Guest →
-            </button>
+
+            <div className="flex items-center gap-3 pt-1">
+              <Link
+                to="/register"
+                className="flex-1 text-center py-2.5 rounded-xl border border-white/10 text-white/60 hover:text-accent hover:border-accent/30 transition-all text-sm font-medium"
+              >
+                Create Account
+              </Link>
+              <button
+                onClick={() => navigate('/dashboard')}
+                type="button"
+                className="flex-1 text-center py-2.5 rounded-xl border border-white/10 text-white/60 hover:text-white hover:border-white/25 transition-all text-sm font-medium"
+              >
+                Continue as Guest →
+              </button>
+            </div>
             
           </form>
           

@@ -11,7 +11,7 @@ export function useAnalytics() {
     setError(null);
     try {
       const result = await api.get('/analytics');
-      setData(result);
+      setData(result.data);
     } catch (err) {
       setError(err.message);
     } finally {

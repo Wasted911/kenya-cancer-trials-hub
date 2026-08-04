@@ -16,9 +16,10 @@ export function useTrials(filters = {}) {
         Object.entries(filters).filter(([, v]) => v !== '' && v != null)
       );
       const result = await api.get('/trials', { params });
-      setTrials(result.data || []);
-      setTotal(result.total || 0);
-      setPages(result.totalPages || 0);
+      const body = result.data;
+      setTrials(body.data || []);
+      setTotal(body.total || 0);
+      setPages(body.totalPages || 0);
     } catch (err) {
       setError(err.message);
     } finally {

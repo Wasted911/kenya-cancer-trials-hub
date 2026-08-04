@@ -9,8 +9,13 @@ const PORT = process.env.PORT || 3001;
 
 async function main() {
   await connectDb();
-  await connectRedis();
-  await startScheduler();
+
+  // Redis is optional — don't crash if unavailable
+  try { await connectRedis(); } catch (err) {
+    logger.warn('Redis skipped — running without cache', { error: err.message });
+  }
+
+  startScheduler();
   app.listen(PORT, () => logger.info(`Server running on port ${PORT}`));
 }
 
