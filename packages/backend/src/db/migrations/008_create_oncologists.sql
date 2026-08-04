@@ -14,4 +14,4 @@ CREATE TABLE IF NOT EXISTS oncologists (
   updated_at          TIMESTAMPTZ DEFAULT NOW()
 );
 
-CREATE UNIQUE INDEX idx_oncologists_user ON oncologists (user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_oncologists_user ON oncologists (user_id);
