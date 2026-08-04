@@ -6,8 +6,7 @@ import { useAuth } from '../context/AuthContext';
 
 const ROLES = [
   { value: 'PATIENT', label: 'Patient', icon: Heart, color: '#E24B4A', desc: 'Track your treatment journey and find clinical trials' },
-  { value: 'ONCOLOGIST', label: 'Oncologist', icon: Stethoscope, color: '#1D9E75', desc: 'Manage patients and review matched treatment plans' },
-  { value: 'ADMIN', label: 'Administrator', icon: Shield, color: '#378ADD', desc: 'System administration and device registry' },
+  { value: 'ONCOLOGIST', label: 'Oncologist', icon: Stethoscope, color: '#1D9E75', desc: 'Manage patients and review matched treatment plans' }
 ];
 
 export default function RegisterPage() {
